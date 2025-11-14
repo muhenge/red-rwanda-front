@@ -1,14 +1,18 @@
-import { createBrowserRouter } from 'react-router';
-import RootLayout from './layouts/RootLayout';
-import Home from './pages/Home';
-import About from './pages/About';
-import NotFound from './pages/NotFound';
-import Login from './pages/auth/Login';
-import Signup from './pages/auth/Signup';
+import { createBrowserRouter } from "react-router";
+import RootLayout from "./layouts/RootLayout";
+import AuthLayout from "./layouts/AuthLayout";
+import Home from "./pages/Home";
+import About from "./pages/About";
+import NotFound from "./pages/NotFound";
+import Login from "./pages/auth/Login";
+import Signup from "./pages/auth/Signup";
+import { GuestRoute } from "./components/auth/GuestRoute";
+import { ProtectedRoute } from "./components/auth/ProtectedRoute";
 
 export const router = createBrowserRouter([
+  // Main app routes with nav
   {
-    path: '/',
+    path: "/",
     element: <RootLayout />,
     errorElement: <NotFound />,
     children: [
@@ -17,20 +21,68 @@ export const router = createBrowserRouter([
         element: <Home />,
       },
       {
-        path: 'about',
+        path: "about",
         element: <About />,
       },
+      // Protected routes (redirect to login if not authenticated)
       {
-        path: 'login',
-        element: <Login />,
+        path: "dashboard",
+        element: (
+          <ProtectedRoute>
+            <div>Dashboard - Protected</div>
+          </ProtectedRoute>
+        ),
       },
       {
-        path: 'register',
-        element: <Signup />,
+        path: "settings",
+        element: (
+          <ProtectedRoute>
+            <div>Settings - Protected</div>
+          </ProtectedRoute>
+        ),
       },
       {
-        path: '*',
+        path: "bookmarks",
+        element: (
+          <ProtectedRoute>
+            <div>Bookmarks - Protected</div>
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "new",
+        element: (
+          <ProtectedRoute>
+            <div>Create Post - Protected</div>
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "*",
         element: <NotFound />,
+      },
+    ],
+  },
+  // Auth routes without nav
+  {
+    path: "/",
+    element: <AuthLayout />,
+    children: [
+      {
+        path: "login",
+        element: (
+          <GuestRoute>
+            <Login />
+          </GuestRoute>
+        ),
+      },
+      {
+        path: "register",
+        element: (
+          <GuestRoute>
+            <Signup />
+          </GuestRoute>
+        ),
       },
     ],
   },

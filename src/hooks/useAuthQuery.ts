@@ -20,17 +20,31 @@ export const AUTH_KEYS = {
 /**
  * Hook to get current authenticated user
  * Cookie is automatically sent with the request
- * Only runs if we think user might be authenticated
  */
 export function useCurrentUser() {
   return useQuery({
     queryKey: AUTH_KEYS.currentUser,
-    queryFn: authService.getCurrentUser,
+    queryFn: async () => {
+      try {
+        return await authService.getCurrentUser();
+      } catch (error) {
+        // If 401, user is not authenticated - return null instead of throwing
+        if (error && typeof error === "object" && "response" in error) {
+          const axiosError = error as { response?: { status?: number } };
+          if (axiosError.response?.status === 401) {
+            return null;
+          }
+        }
+        throw error;
+      }
+    },
     retry: false,
+    retryOnMount: false,
     staleTime: 5 * 60 * 1000, // 5 minutes
+    gcTime: 10 * 60 * 1000, // Keep in cache for 10 minutes
     refetchOnWindowFocus: false,
-    refetchOnMount: false,
     refetchOnReconnect: false,
+    refetchOnMount: false,
   });
 }
 
