@@ -1,0 +1,115 @@
+/* Custom Tealish Color Palette */
+:root {
+  --teal-primary: #093F2E;
+  --teal-light: #0D5940;
+  --teal-lighter: #117352;
+  --teal-dark: #062A1F;
+  --teal-hover: #0A4A35;
+  --teal-50: rgba(9, 63, 46, 0.05);
+  --teal-100: rgba(9, 63, 46, 0.1);
+  --teal-200: rgba(9, 63, 46, 0.2);
+}
+
+/* Gradient Utilities */
+.gradient-teal {
+  background: linear-gradient(135deg, var(--teal-primary) 0%, var(--teal-light) 100%);
+}
+
+.gradient-teal-radial {
+  background: radial-gradient(circle at top right, var(--teal-lighter) 0%, var(--teal-primary) 100%);
+}
+
+.gradient-teal-soft {
+  background: linear-gradient(to right, var(--teal-primary), var(--teal-light), var(--teal-lighter));
+}
+
+.gradient-teal-vertical {
+  background: linear-gradient(to bottom, var(--teal-dark) 0%, var(--teal-primary) 50%, var(--teal-light) 100%);
+}
+
+/* Hover gradient effect */
+.gradient-teal-hover {
+  background: linear-gradient(135deg, var(--teal-primary) 0%, var(--teal-light) 100%);
+  transition: all 0.3s ease;
+}
+
+.gradient-teal-hover:hover {
+  background: linear-gradient(135deg, var(--teal-light) 0%, var(--teal-lighter) 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(9, 63, 46, 0.2);
+}
+
+/* Text gradients */
+.text-gradient-teal {
+  background: linear-gradient(135deg, var(--teal-primary) 0%, var(--teal-lighter) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Border gradient */
+.border-gradient-teal {
+  border: 2px solid transparent;
+  background-image: linear-gradient(white, white),
+    linear-gradient(135deg, var(--teal-primary), var(--teal-lighter));
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+}
+
+/* Utility classes for teal colors */
+.bg-teal-primary {
+  background-color: var(--teal-primary);
+}
+
+.bg-teal-light {
+  background-color: var(--teal-light);
+}
+
+.bg-teal-lighter {
+  background-color: var(--teal-lighter);
+}
+
+.bg-teal-dark {
+  background-color: var(--teal-dark);
+}
+
+.bg-teal-hover {
+  background-color: var(--teal-hover);
+}
+
+.text-teal-primary {
+  color: var(--teal-primary);
+}
+
+.text-teal-light {
+  color: var(--teal-light);
+}
+
+.text-teal-lighter {
+  color: var(--teal-lighter);
+}
+
+.border-teal-primary {
+  border-color: var(--teal-primary);
+}
+
+.border-teal-light {
+  border-color: var(--teal-light);
+}
+
+/* Ring utilities for focus states */
+.ring-teal {
+  --tw-ring-color: var(--teal-primary);
+}
+
+/* Hover effects */
+.hover-teal:hover {
+  background-color: var(--teal-50);
+  color: var(--teal-primary);
+}
+
+/* Notification badge with teal */
+.notification-badge-teal {
+  background: linear-gradient(135deg, var(--teal-primary) 0%, var(--teal-lighter) 100%);
+  box-shadow: 0 0 0 2px white;
+}
