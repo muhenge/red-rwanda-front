@@ -13,11 +13,10 @@ export const api = axios.create({
   withCredentials: true, // IMPORTANT: Send cookies with every request
 });
 
-// Request interceptor - No need to manually add token
-// The browser automatically includes HTTP-only cookies
+// Request interceptor - Cookies are automatically sent
 api.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
-    // Cookies are automatically sent with requests when withCredentials: true
+    // Cookies with auth token are automatically sent with requests when withCredentials: true
     // No need to manually add Authorization header
     return config;
   },
@@ -34,13 +33,21 @@ api.interceptors.response.use(
     return response;
   },
   async (error: AxiosError) => {
-    // If 401, redirect to login (cookie is invalid/expired)
+    // If 401, only redirect if trying to access protected resources
+    // Don't redirect on login/signup pages or if checking auth status
     if (error.response?.status === 401) {
-      // Only redirect if not already on login/signup page
-      if (
-        !window.location.pathname.includes("/login") &&
-        !window.location.pathname.includes("/signup")
-      ) {
+      const isAuthPage =
+        window.location.pathname.includes("/login") ||
+        window.location.pathname.includes("/register");
+      const isCurrentUserCheck = error.config?.url?.includes("/current_user");
+
+      // If checking current user status, just reject without redirect
+      if (isCurrentUserCheck) {
+        return Promise.reject(error);
+      }
+
+      // Only redirect if not on auth pages
+      if (!isAuthPage) {
         window.location.href = "/login";
       }
     }

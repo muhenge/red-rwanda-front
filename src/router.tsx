@@ -2,8 +2,9 @@ import { createBrowserRouter } from 'react-router';
 import RootLayout from './layouts/RootLayout';
 import Home from './pages/Home';
 import About from './pages/About';
-import Dashboard from './pages/Dashboard';
 import NotFound from './pages/NotFound';
+import Login from './pages/auth/Login';
+import Signup from './pages/auth/Signup';
 
 export const router = createBrowserRouter([
   {
@@ -20,8 +21,12 @@ export const router = createBrowserRouter([
         element: <About />,
       },
       {
-        path: 'dashboard',
-        element: <Dashboard />,
+        path: 'login',
+        element: <Login />,
+      },
+      {
+        path: 'register',
+        element: <Signup />,
       },
       {
         path: '*',

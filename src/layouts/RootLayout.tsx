@@ -1,20 +1,28 @@
-import { Outlet } from "react-router";
+import { Outlet, useLocation } from "react-router";
 import Nav from "../components/web/Nav";
-import { useAuth } from "../hooks/useAuth";
+import { useCurrentUser } from "../hooks/useAuthQuery";
 
 export default function RootLayout() {
-  const { user, isAuthenticated, isLoading } = useAuth();
+  const location = useLocation();
+  const isAuthPage =
+    location.pathname === "/login" || location.pathname === "/register";
 
-  if (isLoading) {
+  // Only fetch user if not on auth pages
+  const { data: user, isLoading } = useCurrentUser();
+
+  // Don't show loading on auth pages
+  if (isLoading && !isAuthPage) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-red-600"></div>
+          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-teal-primary"></div>
           <p className="mt-4 text-gray-600">Loading...</p>
         </div>
       </div>
     );
   }
+
+  const isAuthenticated = !!user;
 
   return (
     <div className="min-h-screen bg-gray-50">

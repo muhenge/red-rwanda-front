@@ -1,6 +1,10 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router";
-import { setUserInCache, clearAllQueries } from "../lib/queryClient";
+import {
+  setUserInCache,
+  clearAllQueries,
+  removeUserFromCache,
+} from "../lib/queryClient";
 import authService, {
   type LoginCredentials,
   type SignupData,
@@ -16,6 +20,7 @@ export const AUTH_KEYS = {
 /**
  * Hook to get current authenticated user
  * Cookie is automatically sent with the request
+ * Only runs if we think user might be authenticated
  */
 export function useCurrentUser() {
   return useQuery({
@@ -23,6 +28,9 @@ export function useCurrentUser() {
     queryFn: authService.getCurrentUser,
     retry: false,
     staleTime: 5 * 60 * 1000, // 5 minutes
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
+    refetchOnReconnect: false,
   });
 }
 
@@ -81,9 +89,17 @@ export function useLogout() {
   return useMutation({
     mutationFn: authService.logout,
     onSuccess: () => {
+      // Remove user from cache first
+      removeUserFromCache();
       // Clear all queries from cache
       clearAllQueries();
       // Navigate to login
+      navigate("/login");
+    },
+    onError: () => {
+      // Even if logout fails on server, clear local cache and redirect
+      removeUserFromCache();
+      clearAllQueries();
       navigate("/login");
     },
   });
