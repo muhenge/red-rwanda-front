@@ -15,13 +15,14 @@ interface BackendErrors {
 function Signup() {
   const [step, setStep] = useState<SignupStep>(1);
   const [backendErrors, setBackendErrors] = useState<BackendErrors>({});
+  const [stepErrors, setStepErrors] = useState<string>("");
   const { signup, isSignupLoading } = useAuth();
 
-  // Fetch careers for step 2
+  // Preload careers immediately when component mounts
   const { data: careers = [], isLoading: careersLoading } = useQuery({
     queryKey: ["careers"],
     queryFn: authService.getCareers,
-    enabled: step === 2,
+    staleTime: 10 * 60 * 1000, // Cache for 10 minutes
   });
 
   const form = useForm({
@@ -78,8 +79,9 @@ function Signup() {
   });
 
   const handleNext = () => {
-    // Clear backend errors when moving forward
+    // Clear errors when moving forward
     setBackendErrors({});
+    setStepErrors("");
 
     if (step === 1) {
       // Validate step 1 before proceeding
@@ -92,14 +94,13 @@ function Signup() {
 
       // Check if all required fields are filled
       if (!firstname || !lastname || !username || !email || !password || !password_confirmation) {
-        // Show a warning but don't block
-        alert("Please fill in all required fields");
+        setStepErrors("Please fill in all required fields");
         return;
       }
 
       // Check if passwords match
       if (password !== password_confirmation) {
-        alert("Passwords do not match");
+        setStepErrors("Passwords do not match");
         return;
       }
 
@@ -108,7 +109,7 @@ function Signup() {
     } else if (step === 2) {
       // Check if at least one career is selected
       if (form.getFieldValue("career_ids").length === 0) {
-        alert("Please select at least one career");
+        setStepErrors("Please select at least one career to continue");
         return;
       }
       // Move to step 3 (bio/about - optional)
@@ -181,6 +182,14 @@ function Signup() {
 
         {/* Form Card */}
         <div className="bg-white rounded-xl shadow-lg border border-teal-primary/10 p-6 sm:p-8">
+          {/* Step Error Message */}
+          {stepErrors && (
+            <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg flex items-start gap-2">
+              <AlertCircle size={18} className="text-red-600 flex-shrink-0 mt-0.5" />
+              <p className="text-sm text-red-600">{stepErrors}</p>
+            </div>
+          )}
+
           <form
             onSubmit={(e) => {
               e.preventDefault();

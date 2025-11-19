@@ -1,9 +1,9 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router";
 import {
-  setUserInCache,
   clearAllQueries,
   removeUserFromCache,
+  queryClient,
 } from "../lib/queryClient";
 import authService, {
   type LoginCredentials,
@@ -58,11 +58,10 @@ export function useLogin() {
   return useMutation({
     mutationFn: (credentials: LoginCredentials) =>
       authService.login(credentials),
-    onSuccess: (data) => {
-      // Update current user in cache
-      // Cookie is automatically set by the server
-      setUserInCache(data.data);
-      // Navigate to home page
+    onSuccess: async () => {
+      // Invalidate the user query to trigger a re-fetch
+      await queryClient.invalidateQueries({ queryKey: AUTH_KEYS.currentUser });
+      // Navigate after the query has been invalidated
       navigate("/");
     },
     onError: (error: unknown) => {
@@ -80,12 +79,11 @@ export function useSignup() {
 
   return useMutation({
     mutationFn: (data: SignupData) => authService.signup(data),
-    onSuccess: (data) => {
-      // Update current user in cache
-      // Cookie is automatically set by the server
-      setUserInCache(data.data);
-      // Navigate to home page
-      navigate("/");
+    onSuccess: async () => {
+      // Invalidate the user query to trigger a re-fetch
+      await queryClient.invalidateQueries({ queryKey: AUTH_KEYS.currentUser });
+      // Navigate to onboarding page after invalidation
+      navigate("/onboarding");
     },
     onError: (error: unknown) => {
       console.error("Signup failed:", error);

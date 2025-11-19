@@ -6,6 +6,7 @@ import About from "./pages/About";
 import NotFound from "./pages/NotFound";
 import Login from "./pages/auth/Login";
 import Signup from "./pages/auth/Signup";
+import Onboarding from "./pages/Onboarding";
 import { GuestRoute } from "./components/auth/GuestRoute";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
 
@@ -82,6 +83,14 @@ export const router = createBrowserRouter([
           <GuestRoute>
             <Signup />
           </GuestRoute>
+        ),
+      },
+      {
+        path: "onboarding",
+        element: (
+          <ProtectedRoute>
+            <Onboarding />
+          </ProtectedRoute>
         ),
       },
     ],
